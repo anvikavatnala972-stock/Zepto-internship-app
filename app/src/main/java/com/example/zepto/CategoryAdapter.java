@@ -36,6 +36,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         holder.imageView.setImageResource(category.getImageResId());
         holder.textView.setText(category.getName());
 
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, ProductPage.class);
+
+            intent.putExtra("category_name", category.getName());
+            context.startActivity(intent);
+        });
+
     }
 
     @Override

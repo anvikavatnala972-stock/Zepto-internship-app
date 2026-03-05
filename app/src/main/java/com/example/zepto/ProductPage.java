@@ -1,25 +1,21 @@
 package com.example.zepto;
 
-import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.MenuItem;
-import android.view.View;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.navigation.NavigationView;
+import de.hdodenhof.circleimageview.CircleImageView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,104 +23,125 @@ import java.util.List;
 public class ProductPage extends AppCompatActivity {
 
     private EditText searchBar;
-    private ImageView profileIcon;
-
+    private CircleImageView profileIcon;
     private RecyclerView recyclerView;
     private ProductAdapter productAdapter;
     private List<Product> productList;
     private List<Product> filteredList;
 
-    @SuppressLint("MissingInflatedId")
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState); // Explicit call to super
+        super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_product_page);
-
 
         recyclerView = findViewById(R.id.recyclerview);
         searchBar = findViewById(R.id.search_bar);
-        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+        profileIcon = findViewById(R.id.profile);
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
 
-
         productList = new ArrayList<>();
-        productList.add(new Product("Fortune Sunflower", 156, 190, "1 l", R.drawable.fortune));
-        productList.add(new Product("Amul taaza Milk(Pouch)", 28, 30, "500ml", R.drawable.amul_milk));
-        productList.add(new Product("Onion", 83, 111, "1 kg", R.drawable.onion));
-        productList.add(new Product("Coconut", 89, 119, "1 ", R.drawable.coconut));
-        productList.add(new Product("Amul Butter", 60, 90, "50 gm", R.drawable.amul_butter));
-        productList.add(new Product("Coriander", 18,  24, "1 ", R.drawable.corianderc));
-
-
-        filteredList = new ArrayList<>(productList);
+        filteredList = new ArrayList<>();
         productAdapter = new ProductAdapter(this, filteredList);
         recyclerView.setAdapter(productAdapter);
 
+        // ✅ Load products then filter
+        loadProductsFromDatabase();
 
+        // Search
         searchBar.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filterProducts(s.toString());
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filter(s.toString());
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
+            @Override public void afterTextChanged(Editable s) {}
         });
 
+        if (profileIcon != null) {
+            profileIcon.setOnClickListener(v ->
+                    startActivity(new Intent(ProductPage.this, SettingsActivity.class)));
+        }
 
-        bottomNavigationView.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int itemId = item.getItemId();
-
-                if (itemId == R.id.nav_back) {
-                    startActivity(new Intent(ProductPage.this, ProductPage.class));
+        if (bottomNav != null) {
+            bottomNav.setOnNavigationItemSelectedListener(item -> {
+                int id = item.getItemId();
+                if (id == R.id.nav_cart) {
+                    startActivity(new Intent(ProductPage.this, CartActivity.class));
                     return true;
-                } else if (itemId == R.id.nav_categories) {
+                } else if (id == R.id.nav_zepto) {
+                    startActivity(new Intent(ProductPage.this, OrdersActivity.class));
+                    return true;
+                } else if (id == R.id.nav_categories) {
                     startActivity(new Intent(ProductPage.this, CategoryActivity.class));
                     return true;
-                } else if (itemId == R.id.nav_apparel) {
+                } else if (id == R.id.nav_apparel) {
                     startActivity(new Intent(ProductPage.this, Apparel.class));
                     return true;
-                } else if (itemId == R.id.nav_cart) {
-                    startActivity(new Intent(ProductPage.this, CartActivity.class));
+                } else if (id == R.id.nav_back) {
+                    finish();
                     return true;
                 }
                 return false;
-            }
-        });
-
-
-        profileIcon = findViewById(R.id.profile);
-
-        profileIcon.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(ProductPage.this, SettingsActivity.class);
-                startActivity(intent);
-            }
-        });
-
+            });
+        }
     }
 
-    private void filterProducts(String query) {
-        filteredList.clear();
-        if (query.isEmpty()) {
-            filteredList.addAll(productList);
-        } else {
-            for (Product product : productList) {
-                if (product.getName().toLowerCase().contains(query.toLowerCase())) {
-                    filteredList.add(product);
+    private void loadProductsFromDatabase() {
+        new Thread(() -> {
+            AppDatabase db = AppDatabase.getInstance(this);
+            List<Product> dbItems = db.productDao().getAllProducts();
+
+            runOnUiThread(() -> {
+                if (dbItems != null && !dbItems.isEmpty()) {
+                    productList.clear();
+                    productList.addAll(dbItems);
+
+                    // ✅ Filter AFTER data is loaded
+                    String selectedCategory = getIntent().getStringExtra("category_name");
+                    if (selectedCategory != null && !selectedCategory.isEmpty()) {
+                        filterFromCategory(selectedCategory);
+                    } else {
+                        filteredList.clear();
+                        filteredList.addAll(productList);
+                        productAdapter.notifyDataSetChanged();
+                    }
                 }
+
+                if (!isInternetAvailable()) {
+                    Toast.makeText(ProductPage.this,
+                            "⚠️ You are offline. Showing cached products.",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
+    }
+
+    private boolean isInternetAvailable() {
+        ConnectivityManager cm = (ConnectivityManager)
+                getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+        return activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+    }
+
+    private void filter(String text) {
+        filteredList.clear();
+        for (Product item : productList) {
+            if (item.getName().toLowerCase().contains(text.toLowerCase())) {
+                filteredList.add(item);
             }
         }
         productAdapter.notifyDataSetChanged();
     }
 
-
+    private void filterFromCategory(String category) {
+        filteredList.clear();
+        for (Product item : productList) {
+            if (item.getCategory() != null &&
+                    item.getCategory().equalsIgnoreCase(category)) {
+                filteredList.add(item);
+            }
+        }
+        productAdapter.notifyDataSetChanged();
+    }
 }

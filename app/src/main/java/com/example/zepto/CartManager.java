@@ -34,4 +34,17 @@ public class CartManager {
     public void clearCart() {
         cartItems.clear();
     }
+
+    private List<Product> myOrders = new ArrayList<>();
+
+    public void placeOrder() {
+
+        myOrders.addAll(cartItems);
+
+        cartItems.clear();
+    }
+
+    public List<Product> getMyOrders() {
+        return myOrders;
+    }
 }

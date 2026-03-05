@@ -1,6 +1,5 @@
 package com.example.zepto;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -8,7 +7,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -27,7 +25,7 @@ public class Apparel extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_apparel);
 
-        recyclerView =findViewById(R.id.recyclerView);
+        recyclerView = findViewById(R.id.recyclerView);
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 4));
@@ -43,38 +41,27 @@ public class Apparel extends AppCompatActivity {
         categoryList.add(new Category("Travel", R.drawable.travel));
 
         categoryAdapter = new CategoryAdapter(this, categoryList);
-
         recyclerView.setAdapter(categoryAdapter);
 
 
-        bottomNavigationView.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int itemId = item.getItemId();
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
 
-                if (itemId == R.id.nav_back) {
-                    Intent intent = new Intent(Apparel.this, ProductPage.class);
-                    startActivity(intent);
-                    return true;
-
-                } else if(itemId == R.id.nav_categories) {
-                    Intent intent = new Intent(Apparel.this, CategoryActivity.class);
-                    startActivity(intent);
-                    return true;
-                } else if (itemId == R.id.nav_apparel) {
-                    Intent intent = new Intent(Apparel.this, Apparel.class);
-                    startActivity(intent);
-                    return true;
-                } else if (itemId == R.id.nav_cart) {
-                    Intent intent = new Intent(Apparel.this, CartActivity.class);
-                    startActivity(intent);
-                    return true;
-                } else {
-                    return false;
-                }
+            if (itemId == R.id.nav_back) {
+                startActivity(new Intent(Apparel.this, ProductPage.class));
+                return true;
+            } else if (itemId == R.id.nav_categories) {
+                startActivity(new Intent(Apparel.this, CategoryActivity.class));
+                return true;
+            } else if (itemId == R.id.nav_apparel) {
+                startActivity(new Intent(Apparel.this, Apparel.class));
+                return true;
+            } else if (itemId == R.id.nav_cart) {
+                startActivity(new Intent(Apparel.this, CartActivity.class));
+                return true;
+            } else {
+                return false;
             }
         });
     }
 }
-
-

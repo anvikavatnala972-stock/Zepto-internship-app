@@ -1,17 +1,20 @@
 package com.example.zepto;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PaymentActivity extends AppCompatActivity {
+
     private int totalAmount;
     private TextView tvTotalAmount;
+    private List<Product> cartItems = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,38 +22,105 @@ public class PaymentActivity extends AppCompatActivity {
         setContentView(R.layout.activity_payment);
 
         tvTotalAmount = findViewById(R.id.total_amount_textview);
-
         totalAmount = getIntent().getIntExtra("TOTAL_AMOUNT", 0);
-        tvTotalAmount.setText("Total Amount: ₹" + totalAmount);
-    }
+        tvTotalAmount.setText("To Pay : ₹" + totalAmount);
 
-    public void payWithGPay(View view) {
-        startUPIPayment("your_upi_id@okicici", "Google Pay");
-    }
-
-    public void payWithPhonePe(View view) {
-        startUPIPayment("your_upi_id@ybl", "PhonePe");
-    }
-
-    public void payWithPaytm(View view) {
-        startUPIPayment("your_upi@ptsbi", "Paytm");
-    }
-
-        private void startUPIPayment(String upiId, String appName) {
-        try {
-            Uri uri = Uri.parse("upi://pay?pa=" + upiId +
-                    "&pn=MerchantName" +
-                    "&mc=0000" +
-                    "&tid=021254" +
-                    "&tr=123456789" +
-                    "&tn=Payment" +
-                    "&am=" + totalAmount +
-                    "&cu=INR");
-
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-            startActivity(intent);
-        } catch (Exception e) {
-            Toast.makeText(this, appName + " app not found", Toast.LENGTH_SHORT).show();
+        // Back button
+        View btnBack = findViewById(R.id.btn_back_payment);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
         }
+
+        // ✅ Cash on Delivery
+        View btnCod = findViewById(R.id.btn_cod);
+        if (btnCod != null) {
+            btnCod.setOnClickListener(v -> processPayment("Cash on Delivery"));
+        }
+
+        // ✅ Credit/Debit Card
+        View btnCard = findViewById(R.id.btn_card);
+        if (btnCard != null) {
+            btnCard.setOnClickListener(v -> processPayment("Credit/Debit Card"));
+        }
+
+        // ✅ Pluxee
+        View btnPluxee = findViewById(R.id.btn_pluxee);
+        if (btnPluxee != null) {
+            btnPluxee.setOnClickListener(v -> processPayment("Pluxee"));
+        }
+
+        loadCartFromDatabase();
+    }
+
+    private void loadCartFromDatabase() {
+        new Thread(() -> {
+            AppDatabase db = AppDatabase.getInstance(this);
+            List<CartItem> cartItemList = db.productDao().getCartItems();
+            List<Product> allProducts = db.productDao().getAllProducts();
+
+            List<Product> matchedProducts = new ArrayList<>();
+            for (CartItem cartItem : cartItemList) {
+                for (Product product : allProducts) {
+                    if (product.getId() == cartItem.getId()) {
+                        matchedProducts.add(product);
+                        break;
+                    }
+                }
+            }
+
+            runOnUiThread(() -> {
+                cartItems.clear();
+                cartItems.addAll(matchedProducts);
+            });
+        }).start();
+    }
+
+    // ✅ UPI payment methods
+    public void payWithGpay(View view) { processPayment("Google Pay"); }
+    public void payWithPhonepe(View view) { processPayment("PhonePe"); }
+    public void payWithPaytm(View view) { processPayment("Paytm"); }
+
+    private void processPayment(String gateway) {
+
+        if (cartItems.isEmpty()) {
+            Toast.makeText(this, "Your cart is empty!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Different message for COD
+        if (gateway.equals("Cash on Delivery")) {
+            Toast.makeText(this, "Order confirmed with Cash on Delivery! 🚚", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "Connecting to " + gateway + "...", Toast.LENGTH_SHORT).show();
+        }
+
+        new Handler().postDelayed(() -> {
+
+            // Move cart items to OrderManager
+            for (Product p : cartItems) {
+                Order newOrder = new Order(p.getName(), p.getPrice(), "Order Placed");
+                OrderManager.getInstance().addOrder(newOrder);
+            }
+
+            // Clear cart from Room DB
+            new Thread(() -> {
+                AppDatabase.getInstance(this).productDao().clearCart();
+            }).start();
+
+            // Show notification
+            NotificationHelper.showOrderPlacedNotification(PaymentActivity.this);
+
+            // Different success message for COD
+            if (gateway.equals("Cash on Delivery")) {
+                Toast.makeText(this, "Order Placed! Pay on delivery 🎉", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "Payment Successful! 🎉", Toast.LENGTH_LONG).show();
+            }
+
+            Intent intent = new Intent(PaymentActivity.this, OrdersActivity.class);
+            startActivity(intent);
+            finish();
+
+        }, 2000);
     }
 }

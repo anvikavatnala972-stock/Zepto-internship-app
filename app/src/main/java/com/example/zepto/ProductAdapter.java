@@ -10,6 +10,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,63 +39,67 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         Product product = mProductList.get(position);
 
-
         holder.tvProductName.setText(product.getName());
-        holder.tvProductPrice.setText(product.getPrice());
-        holder.tvProductMrp.setText(product.getMrp());
-
-        holder.tvProductMrp.setPaintFlags(holder.tvProductMrp.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         holder.tvQuantity.setText(product.getQuantity());
-        holder.imageView.setImageResource(product.getImageResId());
+        holder.tvProductPrice.setText("₹" + product.getPrice());
+        holder.tvProductMrp.setText("₹" + product.getMrp());
+        holder.imageView.setImageResource(product.getImage());
 
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(mContext, ProductDetailsActivity.class);
+            intent.putExtra("product_data", product);
+            mContext.startActivity(intent);
+        });
+
+        //  addToCart offline
         holder.btnAddToCart.setOnClickListener(v -> {
+            new Thread(() -> {
+                CartItem item = new CartItem(product.getId(), 1);
+                AppDatabase.getInstance(mContext).productDao().addToCart(item);
+            }).start();
+
             holder.btnAddToCart.setVisibility(View.GONE);
             holder.cartContainer.setVisibility(View.VISIBLE);
+            holder.tvItemCount.setText("1");
         });
 
-
+        //  Increase/Decrease
         holder.btnIncrease.setOnClickListener(v -> {
-            int count = Integer.parseInt(holder.tvItemCount.getText().toString());
-            count++;
+            int count = Integer.parseInt(holder.tvItemCount.getText().toString()) + 1;
             holder.tvItemCount.setText(String.valueOf(count));
+            new Thread(() -> {
+                AppDatabase.getInstance(mContext).productDao().addToCart(new CartItem(product.getId(), count));
+            }).start();
         });
-
 
         holder.btnDecrease.setOnClickListener(v -> {
             int count = Integer.parseInt(holder.tvItemCount.getText().toString());
             if (count > 1) {
-                count--;
-                holder.tvItemCount.setText(String.valueOf(count));
+                int newCount = count - 1;
+                holder.tvItemCount.setText(String.valueOf(newCount));
+                new Thread(() -> {
+                    AppDatabase.getInstance(mContext).productDao().addToCart(new CartItem(product.getId(), newCount));
+                }).start();
             } else {
-
+                new Thread(() -> {
+                    AppDatabase.getInstance(mContext).productDao().removeFromCart(product.getId());
+                }).start();
                 holder.cartContainer.setVisibility(View.GONE);
                 holder.btnAddToCart.setVisibility(View.VISIBLE);
             }
         });
-
-        holder.btnAddToCart.setOnClickListener(v -> {
-
-            CartManager.getInstance().addToCart(product);
-
-
-            holder.btnAddToCart.setVisibility(View.GONE);
-            holder.cartContainer.setVisibility(View.VISIBLE);
-        });
-
-
     }
-
 
     @Override
     public int getItemCount() {
-        return mProductList.size();
+        return mProductList != null ? mProductList.size() : 0;
     }
 
-
-    public class ProductViewHolder extends RecyclerView.ViewHolder {
+    public static class ProductViewHolder extends RecyclerView.ViewHolder {
         TextView tvProductName, tvProductPrice, tvProductMrp, tvQuantity, tvItemCount;
         ImageView imageView;
-        Button btnAddToCart, btnIncrease, btnDecrease;
+        Button btnAddToCart;
+        View btnIncrease, btnDecrease;
         LinearLayout cartContainer;
 
         public ProductViewHolder(@NonNull View itemView) {

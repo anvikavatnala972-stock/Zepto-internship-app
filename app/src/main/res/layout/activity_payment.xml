@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    >
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,13 +10,22 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <androidx.cardview.widget.CardView
+        <!-- Back button + Title -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="8dp"
-            android:padding="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:layout_marginTop="10dp">
+
+            <ImageView
+                android:id="@+id/btn_back_payment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/baseline_arrow_back_24"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -28,22 +35,22 @@
                 android:fontFamily="@font/montserrat_black"
                 android:textSize="18dp"
                 android:textStyle="bold"
-                />
+                android:layout_marginStart="8dp"/>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:id="@+id/total_amount_textview"
-                android:text="To Pay : ₹0.00"
-                android:textColor="@color/green"
-                android:fontFamily="@font/montserrat_black"
-                android:textSize="18dp"
-                android:textStyle="bold"
-                android:layout_marginTop="30dp"
-                />
+        </LinearLayout>
 
-        </androidx.cardview.widget.CardView>
+        <TextView
+            android:id="@+id/total_amount_textview"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="To Pay : ₹0.00"
+            android:textColor="@color/green"
+            android:fontFamily="@font/montserrat_black"
+            android:textSize="18dp"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
 
+        <!-- UPI Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -52,129 +59,114 @@
             android:fontFamily="@font/montserrat_black"
             android:textSize="16dp"
             android:textStyle="bold"
-            android:layout_marginTop="20dp"
-            />
+            android:layout_marginTop="20dp"/>
 
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardElevation="4dp"
             app:cardCornerRadius="8dp"
-            android:padding="10dp"
             android:layout_marginTop="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="10dp">
+                android:padding="10dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Pay by any UPI App"
-                android:textColor="@color/black"
-                android:fontFamily="@font/montserrat_black"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp"
-                />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="8dp"
-                >
-
-                <LinearLayout
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginLeft="25dp"
-                    >
+                    android:text="Pay by any UPI App"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/montserrat_black"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="10dp"/>
 
-                    <ImageView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:src="@drawable/gpayy"
-                        android:onClick="payWithGpay"
-                        />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="8dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Gpay"
-                        android:textColor="@color/black"
-                        android:fontFamily="@font/montserrat_black"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
+                        android:orientation="vertical"
                         android:gravity="center"
-                        android:layout_marginTop="5dp"
-                        />
+                        android:layout_marginLeft="25dp">
+
+                        <ImageView
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:src="@drawable/gpayy"
+                            android:onClick="payWithGpay"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Gpay"
+                            android:textColor="@color/black"
+                            android:fontFamily="@font/montserrat_black"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:gravity="center"
+                            android:layout_marginTop="5dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_marginLeft="25dp">
+
+                        <ImageView
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:src="@drawable/phonepe"
+                            android:onClick="payWithPhonepe"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Phonepe"
+                            android:textColor="@color/black"
+                            android:fontFamily="@font/montserrat_black"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:gravity="center"
+                            android:layout_marginTop="5dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_marginLeft="25dp">
+
+                        <ImageView
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:src="@drawable/paytm"
+                            android:onClick="payWithPaytm"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Paytm"
+                            android:textColor="@color/black"
+                            android:fontFamily="@font/montserrat_black"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:gravity="center"
+                            android:layout_marginTop="5dp"/>
+                    </LinearLayout>
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginLeft="25dp"
-                    >
-
-                    <ImageView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:src="@drawable/phonepe"
-                        android:onClick="payWithPhonepe"
-                        />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Phonepe"
-                        android:textColor="@color/black"
-                        android:fontFamily="@font/montserrat_black"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:gravity="center"
-                        android:layout_marginTop="5dp"
-                        />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginLeft="25dp"
-                    >
-
-                    <ImageView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:src="@drawable/paytm"
-                        android:onClick="payWithPaytm"
-                        />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Paytm"
-                        android:textColor="@color/black"
-                        android:fontFamily="@font/montserrat_black"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:gravity="center"
-                        android:layout_marginTop="5dp"
-                        />
-
-                </LinearLayout>
-
-            </LinearLayout>
                 <Button
                     android:id="@+id/btn_add_upi"
                     android:layout_width="wrap_content"
@@ -183,9 +175,9 @@
                     android:layout_marginTop="12dp"
                     android:backgroundTint="@color/white"
                     android:textColor="@color/black"
-                    android:fontFamily="@font/montserrat_black"
-                    />
-        </LinearLayout>
+                    android:fontFamily="@font/montserrat_black"/>
+
+            </LinearLayout>
         </androidx.cardview.widget.CardView>
 
 
@@ -197,46 +189,49 @@
             android:fontFamily="@font/montserrat_black"
             android:textSize="16dp"
             android:textStyle="bold"
-            android:layout_marginTop="20dp"
-            />
+            android:layout_marginTop="20dp"/>
 
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardElevation="4dp"
-        app:cardCornerRadius="8dp"
-        android:padding="10dp"
-        android:layout_marginTop="16dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <ImageView
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_marginEnd="10dp"
-            android:src="@drawable/credit"/>
-        <TextView
-            android:layout_width="0dp"
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btn_card"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Credit/ Debit Cards"
-            android:textColor="@color/black"
-            android:fontFamily="@font/montserrat_black"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            app:cardElevation="4dp"
+            app:cardCornerRadius="8dp"
+            android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true">
 
-            />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="10dp"
+                android:gravity="center_vertical">
 
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="24dp"
-            android:src="@drawable/baseline_keyboard_arrow_right_24"/>
-    </LinearLayout>
-    </androidx.cardview.widget.CardView>
+                <ImageView
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:layout_marginEnd="10dp"
+                    android:src="@drawable/credit"/>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Credit/ Debit Cards"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/montserrat_black"
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/baseline_keyboard_arrow_right_24"/>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
 
         <TextView
             android:layout_width="wrap_content"
@@ -246,23 +241,25 @@
             android:fontFamily="@font/montserrat_black"
             android:textSize="16dp"
             android:textStyle="bold"
-            android:layout_marginTop="20dp"
-            />
+            android:layout_marginTop="20dp"/>
+
 
         <androidx.cardview.widget.CardView
+            android:id="@+id/btn_cod"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardElevation="4dp"
             app:cardCornerRadius="8dp"
-            android:padding="10dp"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:padding="10dp"
                 android:gravity="center_vertical">
-
 
                 <TextView
                     android:layout_width="0dp"
@@ -272,9 +269,7 @@
                     android:textColor="@color/black"
                     android:fontFamily="@font/montserrat_black"
                     android:textSize="16sp"
-                    android:textStyle="bold"
-
-                    />
+                    android:textStyle="bold"/>
 
                 <ImageView
                     android:layout_width="40dp"
@@ -282,6 +277,7 @@
                     android:src="@drawable/baseline_keyboard_arrow_right_24"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
+
 
         <TextView
             android:layout_width="wrap_content"
@@ -291,21 +287,24 @@
             android:fontFamily="@font/montserrat_black"
             android:textSize="16dp"
             android:textStyle="bold"
-            android:layout_marginTop="20dp"
-            />
+            android:layout_marginTop="20dp"/>
+
 
         <androidx.cardview.widget.CardView
+            android:id="@+id/btn_pluxee"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardElevation="4dp"
             app:cardCornerRadius="8dp"
-            android:padding="10dp"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:padding="10dp"
                 android:gravity="center_vertical">
 
                 <ImageView
@@ -313,6 +312,7 @@
                     android:layout_height="50dp"
                     android:layout_marginEnd="10dp"
                     android:src="@drawable/pluxee"/>
+
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -321,9 +321,7 @@
                     android:textColor="@color/black"
                     android:fontFamily="@font/montserrat_black"
                     android:textSize="16sp"
-                    android:textStyle="bold"
-
-                    />
+                    android:textStyle="bold"/>
 
                 <ImageView
                     android:layout_width="40dp"
@@ -331,8 +329,6 @@
                     android:src="@drawable/baseline_keyboard_arrow_right_24"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
-
-
 
     </LinearLayout>
 

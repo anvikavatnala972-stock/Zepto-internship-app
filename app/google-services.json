@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "274740027226",
+    "project_id": "zepto-e26c6",
+    "storage_bucket": "zepto-e26c6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:274740027226:android:89c580cff6add9c50a5d63",
+        "android_client_info": {
+          "package_name": "com.example.zepto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCydvYWHPBijaz10EpW8BHCwqCVzAEyirM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

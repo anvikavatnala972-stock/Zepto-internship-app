@@ -58,7 +58,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:id="@+id/Text"
+                android:id="@+id/text"
                 android:text="Snacks And Drinks "
                 android:textSize="15sp"
                 android:textColor="@color/black"
@@ -72,6 +72,90 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/recyclerview1"
+                android:padding="5dp"
+                android:layout_marginTop="8dp"
+                android:scrollbars="vertical"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/TextWomenClothes"
+                android:text="Women's Clothes"
+                android:textSize="15sp"
+                android:textColor="@color/black"
+                android:fontFamily="@font/montserrat_black"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp"
+                android:background="@color/white"
+                />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/recyclerviewWomenClothes"
+                android:padding="5dp"
+                android:layout_marginTop="8dp"
+                android:scrollbars="vertical"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/TextmenClothes"
+                android:text="men's Clothes"
+                android:textSize="15sp"
+                android:textColor="@color/black"
+                android:fontFamily="@font/montserrat_black"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp"
+                android:background="@color/white"
+                />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/recyclerviewmenClothes"
+                android:padding="5dp"
+                android:layout_marginTop="8dp"
+                android:scrollbars="vertical"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/TextJewelry"
+                android:text="Jewelry"
+                android:textSize="15sp"
+                android:textColor="@color/black"
+                android:fontFamily="@font/montserrat_black"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp"
+                android:background="@color/white"
+                />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/recyclerviewJewelry"
+                android:padding="5dp"
+                android:layout_marginTop="8dp"
+                android:scrollbars="vertical"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/Footwear"
+                android:text="Footwear"
+                android:textSize="15sp"
+                android:textColor="@color/black"
+                android:fontFamily="@font/montserrat_black"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp"
+                android:background="@color/white"
+                />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/recyclerviewFootwear"
                 android:padding="5dp"
                 android:layout_marginTop="8dp"
                 android:scrollbars="vertical"/>
@@ -92,7 +176,8 @@
         android:background="@color/white"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu"
-
+        android:layout_above="@id/bottom_navigation"
         />
+
 
 </RelativeLayout>
